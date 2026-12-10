@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { SKILLS } from '../lib/skills'
+import { SKILLS, skillColor } from '../lib/skills'
 
 function ChipGroup({ label, value, onChange, exclude }) {
   return (
@@ -11,8 +11,8 @@ function ChipGroup({ label, value, onChange, exclude }) {
             key={s}
             type="button"
             className={`chip ${value === s ? 'selected' : ''}`}
+            style={{ '--chip': skillColor(s) }}
             disabled={s === exclude}
-            style={s === exclude ? { opacity: 0.3 } : undefined}
             aria-pressed={value === s}
             onClick={() => onChange(s)}
           >
@@ -24,7 +24,7 @@ function ChipGroup({ label, value, onChange, exclude }) {
   )
 }
 
-export default function Join({ onJoin }) {
+export default function Join({ onJoin, onPeek }) {
   const [name, setName] = useState('')
   const [give, setGive] = useState(null)
   const [need, setNeed] = useState(null)
@@ -49,14 +49,25 @@ export default function Join({ onJoin }) {
 
   return (
     <main className="join">
-      <form className="join-card" onSubmit={submit}>
+      <div className="join-hero">
         <p className="join-eyebrow">Supabase Builder Day · Seoul</p>
-        <h1 className="join-title">Everyone gives. Everyone gets.</h1>
+        <h1 className="join-title">
+          Everyone gives.
+          <br />
+          <em>Everyone gets.</em>
+        </h1>
         <p className="join-sub">
-          Pick one thing you can give and one thing you need. We find the two people
-          who close your loop.
+          Networking fails when I need you but you don’t need me. So we match
+          three people into a loop where every give finds its get.
         </p>
+        <ol className="join-how">
+          <li><span className="n">1</span>Pick one thing you can give</li>
+          <li><span className="n">2</span>Pick one thing you need</li>
+          <li><span className="n">3</span>Watch your triangle light up</li>
+        </ol>
+      </div>
 
+      <form className="join-card" onSubmit={submit}>
         <div className="join-progress" aria-hidden>
           <span className={`join-step ${name.trim() ? 'done' : ''}`} />
           <span className={`join-step ${give ? 'done' : ''}`} />
@@ -94,10 +105,15 @@ export default function Join({ onJoin }) {
           <p className="hint">Only revealed to your loop once all three tap “I’m in”.</p>
         </div>
 
-        <button className="btn btn-primary" type="submit" disabled={!ready || busy}>
+        <button className={`btn btn-primary ${ready ? 'ready' : ''}`} type="submit" disabled={!ready || busy}>
           {busy ? 'Joining…' : 'Join the room'}
         </button>
         {error && <p className="error-text" role="alert">{error}</p>}
+        {onPeek && (
+          <button type="button" className="link-quiet" onClick={onPeek}>
+            just looking — peek at the room
+          </button>
+        )}
       </form>
     </main>
   )

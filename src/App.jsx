@@ -59,7 +59,7 @@ function Brand() {
 
 export default function App() {
   const [phase, setPhase] = useState('loading') // loading | ready
-  const [view, setView] = useState('room') // room | join
+  const [view, setView] = useState('join') // join | room — newcomers land on the form
   const [me, setMe] = useState(null)
   const [snap, setSnap] = useState({ people: [], loops: [], swaps: [], commits: [], contacts: {} })
   const [error, setError] = useState(null)
@@ -94,7 +94,11 @@ export default function App() {
         await refresh()
         if (id) {
           const s = await store.snapshot()
-          setMe(s.people.find((p) => p.id === id) ?? null)
+          const found = s.people.find((p) => p.id === id)
+          if (found) {
+            setMe(found)
+            setView('room')
+          }
         }
       } catch (e) {
         setError(e?.message)
@@ -151,7 +155,7 @@ export default function App() {
       </header>
 
       {view === 'join' ? (
-        <Join onJoin={join} />
+        <Join onJoin={join} onPeek={() => setView('room')} />
       ) : (
         <main className="room">
           <Constellation

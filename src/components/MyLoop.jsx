@@ -1,8 +1,9 @@
 import { loopKey, myRoleInLoop, missingThird, pickMyLoop } from '../lib/loops'
+import { skillColor } from '../lib/skills'
 
-function Avatar({ name, you }) {
+function Avatar({ name, you, color }) {
   return (
-    <div className={`loop-avatar ${you ? 'you' : ''}`} aria-hidden>
+    <div className={`loop-avatar ${you ? 'you' : ''}`} style={{ '--pc': color }} aria-hidden>
       {name.trim()[0]?.toUpperCase() ?? '?'}
     </div>
   )
@@ -11,7 +12,7 @@ function Avatar({ name, you }) {
 function Person({ person, role, you }) {
   return (
     <div className="loop-person">
-      <Avatar name={person.name} you={you} />
+      <Avatar name={person.name} you={you} color={skillColor(person.give)} />
       <div className="loop-person-meta">
         <div className="loop-person-name">
           {person.name}
