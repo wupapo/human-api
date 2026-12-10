@@ -42,10 +42,11 @@ function localBackend() {
     if (savedMe) people.push(savedMe)
     commits = read(LS.commits, [])
     contacts = read(LS.contacts, {})
+    const loops = computeLoops(people)
     return {
       people,
-      loops: computeLoops(people),
-      swaps: computeSwaps(people),
+      loops,
+      swaps: computeSwaps(people, loops),
       commits,
       contacts,
     }
@@ -132,10 +133,11 @@ function supabaseBackend() {
       if (data) contacts = Object.fromEntries(data.map((r) => [r.person_id, r.contact]))
     }
 
+    const loopList = (loops.data ?? []).map((l) => [l.a, l.b, l.c])
     cached = {
       people: people.data ?? [],
-      loops: (loops.data ?? []).map((l) => [l.a, l.b, l.c]),
-      swaps: computeSwaps(people.data ?? []),
+      loops: loopList,
+      swaps: computeSwaps(people.data ?? [], loopList),
       commits: commits.data ?? [],
       contacts,
     }

@@ -36,12 +36,17 @@ export function loopsByPerson(people, loops) {
 }
 
 // Direct swaps: two people who can help each other (and aren't samples).
-export function computeSwaps(people) {
+// Pairs already sharing a loop are skipped — the triangle says it better.
+export function computeSwaps(people, loops = []) {
+  const paired = new Set()
+  for (const [a, b, c] of loops) {
+    paired.add(`${a}|${b}`).add(`${b}|${c}`).add(`${a}|${c}`)
+  }
   const swaps = []
   for (const a of people) {
     for (const b of people) {
       if (a.id < b.id && a.give === b.need && b.give === a.need && a.is_sample === b.is_sample) {
-        swaps.push([a.id, b.id])
+        if (!paired.has(`${a.id}|${b.id}`)) swaps.push([a.id, b.id])
       }
     }
   }
@@ -56,21 +61,46 @@ export function myRoleInLoop(loop, meId) {
   return { iHelp: a, helpsMe: b }
 }
 
-// If I have no loop: find someone I could help and describe the missing third.
+// If I have no loop: find the closest chain and name the missing third.
+// Returns { partner, text } describing a real person and the exact skill
+// pair that would close my loop.
 export function missingThird(me, people) {
-  for (const b of people) {
-    if (b.id === me.id || b.is_sample !== me.is_sample) continue
+  const others = people.filter((p) => p.id !== me.id && p.is_sample === me.is_sample)
+
+  // I help b → need someone who needs b.give and gives me.need
+  for (const b of others) {
     if (b.need === me.give) {
-      // b needs what I give — the loop needs someone who needs b.give and gives me.need
-      return { helps: b, needs: `someone who needs ${b.give} and can give ${me.need}` }
+      return {
+        partner: b,
+        text: `${b.name} needs your ${me.give}. Missing: someone who needs ${b.give} and can give ${me.need}.`,
+      }
     }
   }
-  // Or someone who could help me
-  for (const c of people) {
-    if (c.id === me.id || c.is_sample !== me.is_sample) continue
+  // c helps me → need someone who needs me.give and gives c.need
+  for (const c of others) {
     if (c.give === me.need) {
-      return { helpsMe: c, needs: `someone who needs ${c.need} and can give ${me.give}` }
+      return {
+        partner: c,
+        text: `${c.name} can give your ${me.need}. Missing: someone who needs ${c.need} and can give ${me.give}.`,
+      }
     }
   }
   return null
+}
+
+// When I'm in several loops, focus the one closest to unlocking
+// (most commits), then the first deterministically.
+export function pickMyLoop(meId, loops, commits) {
+  const mine = loops.filter((l) => l.includes(meId))
+  if (mine.length < 2) return mine[0] ?? null
+  return mine
+    .map((l) => {
+      const k = loopKey(...l)
+      const members = new Set(l)
+      const n = commits.filter(
+        (c) => loopKey(c.a, c.b, c.c) === k && members.has(c.person_id)
+      ).length
+      return { l, n }
+    })
+    .sort((x, y) => y.n - x.n || (loopKey(...x.l) < loopKey(...y.l) ? -1 : 1))[0].l
 }

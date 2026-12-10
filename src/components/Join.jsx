@@ -57,6 +57,13 @@ export default function Join({ onJoin }) {
           who close your loop.
         </p>
 
+        <div className="join-progress" aria-hidden>
+          <span className={`join-step ${name.trim() ? 'done' : ''}`} />
+          <span className={`join-step ${give ? 'done' : ''}`} />
+          <span className={`join-step ${need ? 'done' : ''}`} />
+          <span className={`join-step ${contact.trim().length >= 3 ? 'done' : ''}`} />
+        </div>
+
         <div className="field">
           <label className="field-label" htmlFor="name">Your name</label>
           <input

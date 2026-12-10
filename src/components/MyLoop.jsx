@@ -1,4 +1,4 @@
-import { loopKey, myRoleInLoop, missingThird } from '../lib/loops'
+import { loopKey, myRoleInLoop, missingThird, pickMyLoop } from '../lib/loops'
 
 function Avatar({ name, you }) {
   return (
@@ -25,7 +25,7 @@ function Person({ person, role, you }) {
 
 export default function MyLoop({ me, people, loops, swaps, commits, contacts, onCommit, busy }) {
   const byId = new Map(people.map((p) => [p.id, p]))
-  const myLoop = loops.find((l) => l.includes(me.id))
+  const myLoop = pickMyLoop(me.id, loops, commits)
 
   if (myLoop) {
     const key = loopKey(...myLoop)
@@ -105,9 +105,7 @@ export default function MyLoop({ me, people, loops, swaps, commits, contacts, on
   return (
     <div className="waiting-banner">
       <strong>You’re on the map.</strong>{' '}
-      {missing
-        ? `Almost — missing ${missing.needs}.`
-        : 'We’ll light up when your loop appears.'}
+      {missing ? missing.text : 'We’ll light up when your loop appears.'}
     </div>
   )
 }

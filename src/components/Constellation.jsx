@@ -55,8 +55,8 @@ export default function Constellation({ people, loops, swaps, commits, meId }) {
         aria-label={`${people.length} people in the room, ${loops.length} loops`}>
         <defs>
           <radialGradient id="loopFill">
-            <stop offset="0%" stopColor="#ffb454" stopOpacity="0.16" />
-            <stop offset="100%" stopColor="#ffb454" stopOpacity="0" />
+            <stop offset="0%" style={{ stopColor: 'var(--accent)', stopOpacity: 0.16 }} />
+            <stop offset="100%" style={{ stopColor: 'var(--accent)', stopOpacity: 0 }} />
           </radialGradient>
           <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
             <feGaussianBlur stdDeviation="2.4" result="b" />
@@ -76,7 +76,7 @@ export default function Constellation({ people, loops, swaps, commits, meId }) {
             key={`swap-${x}-${y}`}
             d={edgePath(posById.get(x), posById.get(y))}
             fill="none"
-            stroke="rgba(127,216,143,.4)"
+            stroke="var(--good-line)"
             strokeWidth="1.25"
             strokeDasharray="3 5"
           />

@@ -1,11 +1,47 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createStore } from './lib/store'
 import Constellation from './components/Constellation'
+import Intro from './components/Intro'
 import Join from './components/Join'
 import MyLoop from './components/MyLoop'
 import Qr from './components/Qr'
 
 const store = createStore()
+
+// Phones can't reach localhost — Vite injects the LAN URL in dev;
+// in production the origin is already public.
+const JOIN_URL =
+  import.meta.env.DEV && typeof __JOIN_URL__ === 'string' && __JOIN_URL__
+    ? __JOIN_URL__
+    : window.location.origin
+
+function initialTheme() {
+  const saved = localStorage.getItem('hapi.theme')
+  if (saved) return saved
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+}
+
+function ThemeToggle({ theme, onToggle }) {
+  return (
+    <button
+      className="theme-toggle"
+      onClick={onToggle}
+      aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+      title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+    >
+      {theme === 'dark' ? (
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <circle cx="12" cy="12" r="4.5" />
+          <path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
+        </svg>
+      ) : (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <path d="M20 13.5A8.5 8.5 0 0 1 10.5 4a8.5 8.5 0 1 0 9.5 9.5z" />
+        </svg>
+      )}
+    </button>
+  )
+}
 
 function Brand() {
   return (
@@ -28,6 +64,18 @@ export default function App() {
   const [snap, setSnap] = useState({ people: [], loops: [], swaps: [], commits: [], contacts: {} })
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [theme, setTheme] = useState(initialTheme)
+  const [introDone, setIntroDone] = useState(() => localStorage.getItem('hapi.seen') === '1')
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    localStorage.setItem('hapi.theme', theme)
+  }, [theme])
+
+  const finishIntro = useCallback(() => {
+    localStorage.setItem('hapi.seen', '1')
+    setIntroDone(true)
+  }, [])
 
   const refresh = useCallback(async () => {
     try {
@@ -93,9 +141,12 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <Brand />
-        <div className="live-count" title="People who joined">
-          <span className="live-dot" />
-          {realCount} {realCount === 1 ? 'person' : 'people'} in the room
+        <div className="topbar-right">
+          <div className="live-count" title="People who joined">
+            <span className="live-dot" />
+            {realCount} {realCount === 1 ? 'person' : 'people'} in the room
+          </div>
+          <ThemeToggle theme={theme} onToggle={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))} />
         </div>
       </header>
 
@@ -116,9 +167,9 @@ export default function App() {
               <h2>Get in the loop</h2>
               <p className="card-sub">Scan, pick one give and one need. That’s it.</p>
               <div className="qr-row">
-                <Qr url={window.location.href} />
+                <Qr url={JOIN_URL} />
                 <p className="qr-text">
-                  Point your camera at the code, or share <code>{window.location.host}</code>
+                  Point your camera at the code, or share <code>{JOIN_URL.replace(/^https?:\/\//, '')}</code>
                 </p>
               </div>
             </div>
@@ -143,6 +194,8 @@ export default function App() {
       )}
 
       <footer className="footer">everyone gives · everyone gets</footer>
+
+      {!introDone && <Intro onDone={finishIntro} />}
     </div>
   )
 }
